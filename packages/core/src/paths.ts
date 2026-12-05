@@ -12,7 +12,7 @@ export const runtimePath = 'bbg/runtime.js'
 export const themesDir = 'bbg/themes'
 export const pluginsDir = 'bbg/plugins'
 
-// encoded: a theme name must not escape the directory
+/** encoded: a theme name must not escape the directory */
 export function themeDir(name: string): string {
   return `${themesDir}/${encodeURIComponent(name)}`
 }

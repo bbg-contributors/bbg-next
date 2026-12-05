@@ -3,7 +3,7 @@ import { definePlugin, injectStyle, readString, readStrings, wordFor } from '@bb
 import { createElement, Megaphone } from 'lucide'
 import css from './style.css?inline'
 
-// `context.require` rather than a bare `require`, which knip takes for a CommonJS import.
+/** `context.require` rather than a bare `require`, which knip takes for a CommonJS import. */
 export const setup = definePlugin(context => {
   const { options, site, onRendered } = context
   injectStyle('bbg-plugin-announcement', css)

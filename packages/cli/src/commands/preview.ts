@@ -2,12 +2,12 @@ import { join } from 'node:path'
 import process from 'node:process'
 import { createNodeHost } from '@bbg-next/adapter/node'
 import { dataDir, loadSiteSettings, manifestPath } from '@bbg-next/core'
-import { defineCommand } from 'clerc'
+import { command, Types } from 'clerc'
 import { getPort } from 'get-port-please'
-import { startPreviewServer } from '../server.ts'
+import { startPreviewServer } from '../preview/server.ts'
 import { syncSite } from '../sync.ts'
+import { interactive, onQuit } from '../terminal/quit.ts'
 import { reportDiagnostics, style } from '../terminal/report.ts'
-import { interactive, onQuit } from '../terminal/tty.ts'
 import { drafts } from './flags.ts'
 
 /** Coalesces the burst of events a single editor save produces. */
@@ -20,27 +20,25 @@ function debounce(delay: number, action: () => void): () => void {
   }
 }
 
-export const preview = defineCommand(
-  {
-    name: 'preview',
-    description: 'Serve the site locally with live reload',
-    parameters: ['[dir]'],
-    flags: {
-      port: { type: Number, description: 'Port to listen on (default: first free from 4321)' },
-      host: { type: String, description: 'Host to bind', default: 'localhost' },
-      open: { type: Boolean, description: 'Open the site in a browser', default: false },
-      drafts,
-      sync: {
-        type: Boolean,
-        description: 'Regenerate the site on every change; --no-sync leaves that to `bbg-next sync`',
-        default: true,
-      },
+export const preview = command('preview [dir]', {
+  description: 'Serve the site locally with live reload',
+  flags: {
+    port: {
+      type: Types.Integer({ min: 1, max: 65535 }),
+      description: 'Port to listen on (default: first free from 4321)',
+    },
+    host: { type: String, description: 'Host to bind', default: 'localhost' },
+    open: { type: Boolean, description: 'Open the site in a browser', default: false },
+    drafts,
+    sync: {
+      type: Boolean,
+      description: 'Regenerate the site on every change; --no-sync leaves that to `bbg-next sync`',
+      default: true,
     },
   },
-  // oxlint-disable-next-line typescript/no-misused-promises -- clerc awaits the handler itself
-  async ctx => {
-    const { dir } = ctx.parameters
-    const { drafts: includeDrafts, host: hostname, open, port: requestedPort, sync: autoSync } = ctx.flags
+  run: async ({ args, flags }) => {
+    const { dir } = args
+    const { drafts: includeDrafts, host: hostname, open, port: requestedPort, sync: autoSync } = flags
 
     const host = createNodeHost(dir ?? '.')
     const { vfs } = host
@@ -78,7 +76,7 @@ export const preview = defineCommand(
         })
     })
 
-    // Just `data` — overlapping watch roots would deliver every change twice.
+    // Just `data`, since overlapping watch roots would deliver every change twice
     const stopWatching = await host.watch([dataDir], path => {
       if (path !== manifestFile) {
         refresh()
@@ -103,12 +101,12 @@ export const preview = defineCommand(
       })
     })
 
-    const draftsNote = includeDrafts ? 'drafts included' : 'drafts hidden — pass --drafts to include them'
+    const draftsNote = includeDrafts ? 'drafts included' : 'drafts hidden; pass --drafts to include them'
 
     process.stdout.write(
       `${style.green('preview')} ${style.bold(server.url)}\n` +
         `  ${style.dim('serving')} ${host.root}\n` +
-        `  ${style.dim(autoSync ? draftsNote : 'not syncing — `bbg-next sync` owns the generated files')}\n` +
+        `  ${style.dim(autoSync ? draftsNote : 'not syncing; `bbg-next sync` owns the generated files')}\n` +
         `  ${style.dim(interactive ? 'press q to quit' : 'send SIGINT to quit')}\n`,
     )
 
@@ -116,4 +114,4 @@ export const preview = defineCommand(
 
     await quit
   },
-)
+})

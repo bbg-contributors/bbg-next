@@ -1,28 +1,25 @@
 // @vitest-environment happy-dom
-import type { ColorScheme, PluginContext } from '@bbg-next/plugin'
+import type { ColorScheme } from '@bbg-next/plugin'
 import { createMarkdown } from '@bbg-next/core'
+import { createPluginContext } from '@bbg-next/plugin/testing'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { setup } from '../src/index.ts'
 
 const md = createMarkdown()
 
 beforeAll(() => {
-  // Only what it reads.
-  const context = {
-    require: () => md,
-    onColorScheme: (handler: (scheme: ColorScheme) => void) => handler('light'),
-  }
-  setup(context as unknown as PluginContext)
+  setup(
+    createPluginContext({
+      require: () => md,
+      onColorScheme: (handler: (scheme: ColorScheme) => void) => handler('light'),
+    }),
+  )
 })
-
-function render(source: string): string {
-  return md.render(source)
-}
 
 /** Puts rendered markdown on the page, then waits out the fetch of highlight.js and the colouring after it. */
 async function show(source: string): Promise<HTMLElement> {
   const element = document.createElement('div')
-  element.innerHTML = render(source)
+  element.innerHTML = md.render(source)
   document.body.replaceChildren(element)
   await import('../src/colour.ts')
   await new Promise(resolve => void setTimeout(resolve, 0))
@@ -32,13 +29,13 @@ async function show(source: string): Promise<HTMLElement> {
 
 describe('a code block', () => {
   it('comes wrapped in the element that colours it', () => {
-    expect(render('```js\nconst a = 1\n```\n')).toBe(
+    expect(md.render('```js\nconst a = 1\n```\n')).toBe(
       '<bbg-highlight data-bbg-plugin="highlight"><pre><code class="language-js">const a = 1\n</code></pre>\n</bbg-highlight>\n',
     )
   })
 
   it('named after a bbg- element is that element still', () => {
-    expect(render('```bbg-friends\nname: B\n```\n')).not.toContain('bbg-highlight')
+    expect(md.render('```bbg-friends\nname: B\n```\n')).not.toContain('bbg-highlight')
   })
 
   it('is coloured by a guess when its fence names none', async () => {

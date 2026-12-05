@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
-import type { PluginContext, RenderedHandler, Route } from '@bbg-next/plugin'
+import type { RenderedHandler, Route } from '@bbg-next/plugin'
+import { createPluginContext } from '@bbg-next/plugin/testing'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { setup } from '../src/index.ts'
 
@@ -20,16 +21,16 @@ function boxes(): number {
 
 describe('the announcement', () => {
   beforeAll(() => {
-    // Only what it reads.
-    const context = {
-      options: { text: '**Hello**' },
-      site: { lang: 'en' },
-      require: () => ({ render: (source: string) => `<p>${source}</p>` }),
-      onRendered: (handler: RenderedHandler) => {
-        rendered = handler
-      },
-    }
-    setup(context as unknown as PluginContext)
+    setup(
+      createPluginContext({
+        options: { text: '**Hello**' },
+        site: { lang: 'en' },
+        require: () => ({ render: (source: string) => `<p>${source}</p>` }),
+        onRendered: (handler: RenderedHandler) => {
+          rendered = handler
+        },
+      }),
+    )
   })
 
   it('stays put from one page of the list to the next', () => {

@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
-import type { ArticleEntry, PluginContext, Route, ShellAction } from '@bbg-next/plugin'
+import type { ArticleEntry, Route, ShellAction } from '@bbg-next/plugin'
+import { createPluginContext } from '@bbg-next/plugin/testing'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { setup } from '../src/index.ts'
 
@@ -28,20 +29,20 @@ function titles(text: string): (string | null)[] {
 
 describe('the search', () => {
   beforeAll(() => {
-    // Only what it reads.
-    const context = {
-      site: { lang: 'en' },
-      articles: [
-        article('vue', 'Vue themes', 'Writing a theme in Vue.', ['前端']),
-        article('cpp', 'C++ notes', 'Templates and more.', ['c++']),
-        article('markup', 'Markup', '<img src=x onerror=alert(1)> stays text'),
-      ],
-      href: (route: Route) => (route.type === 'article' ? `#/article/${route.slug}` : '#/'),
-      registerAction: (offered: ShellAction) => {
-        action = offered
-      },
-    }
-    setup(context as unknown as PluginContext)
+    setup(
+      createPluginContext({
+        site: { lang: 'en' },
+        articles: [
+          article('vue', 'Vue themes', 'Writing a theme in Vue.', ['前端']),
+          article('cpp', 'C++ notes', 'Templates and more.', ['c++']),
+          article('markup', 'Markup', '<img src=x onerror=alert(1)> stays text'),
+        ],
+        href: (route: Route) => (route.type === 'article' ? `#/article/${route.slug}` : '#/'),
+        registerAction: (offered: ShellAction) => {
+          action = offered
+        },
+      }),
+    )
   })
 
   it('finds an article only when every word is in its title, tags or excerpt, whatever the case, each taken literally', () => {

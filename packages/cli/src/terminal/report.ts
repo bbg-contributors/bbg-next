@@ -1,18 +1,13 @@
 import type { Diagnostic } from '@bbg-next/core'
 import process from 'node:process'
-
-const useColour = process.stderr.isTTY === true && process.env['NO_COLOR'] === undefined
-
-function paint(code: string, text: string): string {
-  return useColour ? `\u001B[${code}m${text}\u001B[0m` : text
-}
+import { styleText } from 'node:util'
 
 export const style = {
-  bold: (text: string) => paint('1', text),
-  dim: (text: string) => paint('2', text),
-  green: (text: string) => paint('32', text),
-  red: (text: string) => paint('31', text),
-  yellow: (text: string) => paint('33', text),
+  bold: (text: string) => styleText('bold', text, { stream: process.stderr }),
+  dim: (text: string) => styleText('dim', text, { stream: process.stderr }),
+  green: (text: string) => styleText('green', text, { stream: process.stderr }),
+  red: (text: string) => styleText('red', text, { stream: process.stderr }),
+  yellow: (text: string) => styleText('yellow', text, { stream: process.stderr }),
 }
 
 export function reportDiagnostics(diagnostics: readonly Diagnostic[]): void {

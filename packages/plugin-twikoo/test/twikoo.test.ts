@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
-import type { ColorScheme, PluginContext, RenderedHandler, Route } from '@bbg-next/plugin'
+import type { ColorScheme, RenderedHandler, Route } from '@bbg-next/plugin'
+import { createPluginContext } from '@bbg-next/plugin/testing'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { setup } from '../src/index.ts'
 
@@ -29,16 +30,16 @@ function threads(): unknown[] {
 
 describe('twikoo', () => {
   beforeAll(() => {
-    // Only what it reads.
-    const context = {
-      options: { envId: 'https://twikoo.test', path: '/elsewhere' },
-      site: { lang: 'ja' },
-      onRendered: (handler: RenderedHandler) => {
-        rendered = handler
-      },
-      onColorScheme: (handler: (scheme: ColorScheme) => void) => handler('light'),
-    }
-    setup(context as unknown as PluginContext)
+    setup(
+      createPluginContext({
+        options: { envId: 'https://twikoo.test', path: '/elsewhere' },
+        site: { lang: 'ja' },
+        onRendered: (handler: RenderedHandler) => {
+          rendered = handler
+        },
+        onColorScheme: (handler: (scheme: ColorScheme) => void) => handler('light'),
+      }),
+    )
   })
 
   // A view without comments lets go of any thread.

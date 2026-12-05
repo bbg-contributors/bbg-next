@@ -1,6 +1,6 @@
 import type { Diagnostic, SiteSettings, Vfs } from '@bbg-next/core'
 import { writeSite } from '@bbg-next/core'
-import { syncAssets } from './assets.ts'
+import { syncAssets } from './assets/sync.ts'
 
 interface SyncOptions {
   readonly vfs: Vfs

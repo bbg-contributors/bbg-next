@@ -3,7 +3,7 @@
   "workspaces": {
     "packages/cli": {
       "ignoreDependencies": [
-        // resolved at runtime in src/assets.ts; never imported, they are browser bundles
+        // resolved at runtime in src/assets/catalog.ts; never imported, they are browser bundles
         "@bbg-next/default-theme",
         "@bbg-next/default-theme-vue",
         "@bbg-next/plugin-announcement",
@@ -18,9 +18,6 @@
         "@bbg-next/plugin-twikoo",
         "@bbg-next/plugin-waline",
         "@bbg-next/runtime",
-        // clerc's update-notifier plugin declares these as devDeps, so the consumer must supply them
-        "update-notifier",
-        "@types/update-notifier",
       ],
     },
   },

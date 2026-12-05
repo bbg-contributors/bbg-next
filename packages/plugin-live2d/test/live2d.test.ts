@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import type { PluginContext } from '@bbg-next/plugin'
+import { createPluginContext } from '@bbg-next/plugin/testing'
 import cubism2Path from 'live2d-widgets/dist/live2d.min.js?url&no-inline'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { setup } from '../src/index.ts'
@@ -15,8 +15,7 @@ vi.mock('live2d-widgets/dist/waifu-tips.js', () => {
 
 async function start(width: number, options: Readonly<Record<string, unknown>> = {}): Promise<void> {
   vi.stubGlobal('screen', { width })
-  // Only what it reads.
-  setup({ options, site: { lang: 'ja' } } as unknown as PluginContext)
+  setup(createPluginContext({ options, site: { lang: 'ja' } }))
   // The widget arrives a few promises later.
   await import('../src/widget.ts')
   await new Promise(resolve => setTimeout(resolve))

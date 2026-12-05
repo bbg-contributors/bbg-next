@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 // @vitest-environment-options { "settings": { "handleDisabledFileLoadingAsSuccess": true } }
-import type { ColorScheme, PluginContext, RenderedHandler, Route } from '@bbg-next/plugin'
+import type { ColorScheme, RenderedHandler, Route } from '@bbg-next/plugin'
+import { createPluginContext } from '@bbg-next/plugin/testing'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { setup } from '../src/index.ts'
 
@@ -49,19 +50,19 @@ function threads(): unknown[] {
 
 describe('rustaline', () => {
   beforeAll(() => {
-    // Only what it reads.
-    const context = {
-      options: { server: 'https://rustaline.test/', url: '/elsewhere', darkMode: 'auto', placeholder: 'Hi' },
-      site: { lang: 'ja', seed: '#e8590c' },
-      onRendered: (handler: RenderedHandler) => {
-        rendered = handler
-      },
-      onColorScheme: (handler: (scheme: ColorScheme) => void) => {
-        scheme = handler
-        handler('light')
-      },
-    }
-    setup(context as unknown as PluginContext)
+    setup(
+      createPluginContext({
+        options: { server: 'https://rustaline.test/', url: '/elsewhere', darkMode: 'auto', placeholder: 'Hi' },
+        site: { lang: 'ja', seed: '#e8590c' },
+        onRendered: (handler: RenderedHandler) => {
+          rendered = handler
+        },
+        onColorScheme: (handler: (scheme: ColorScheme) => void) => {
+          scheme = handler
+          handler('light')
+        },
+      }),
+    )
   })
 
   // A view without comments lets go of any thread.

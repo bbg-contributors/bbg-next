@@ -23,6 +23,6 @@
   },
   "dependencies": {
     "@bbg-next/plugin": "workspace:*",
-    "twikoo": "^2.0.12"
+    "twikoo": "^2.0.19"
   }
 }

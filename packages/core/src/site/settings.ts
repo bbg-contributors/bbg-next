@@ -37,7 +37,7 @@ export function parseOptions(text: string): Readonly<Record<string, unknown>> {
 /** Only the hand-maintained `site` half; the rest is always rebuilt from front matter. */
 export async function loadSiteSettings(vfs: Vfs): Promise<SiteSettings> {
   if (!(await vfs.exists(manifestPath))) {
-    throw new Error(`No ${manifestPath} here — is this a bbg-next site? Run \`bbg-next init\` first.`)
+    throw new Error(`No ${manifestPath} here. Is this a bbg-next site? Run \`bbg-next init\` first.`)
   }
 
   try {

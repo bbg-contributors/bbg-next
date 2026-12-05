@@ -1,21 +1,22 @@
-import type { PluginContext, Redirect, Route } from '@bbg-next/plugin'
+import type { Redirect, Route } from '@bbg-next/plugin'
+import { createPluginContext } from '@bbg-next/plugin/testing'
 import { describe, expect, it } from 'vitest'
 import { setup } from '../src/index.ts'
 
 /** The route the plugin gives `path` on a site's origin, as the runtime asks it. */
 function redirect(path: string): Route | null {
   let registered: Redirect = () => null
-  // Only what it reads.
-  const context = {
-    options: { friends: 'links' },
-    articles: [
-      { file: 'my article.md', slug: 'my-article' },
-      { file: 'C++.md', slug: 'cpp' },
-    ],
-    hidden: [{ file: 'secret.md', slug: 'secret' }],
-    registerRedirect: (given: Redirect) => void (registered = given),
-  }
-  setup(context as unknown as PluginContext)
+  setup(
+    createPluginContext({
+      options: { friends: 'links' },
+      articles: [
+        { file: 'my article.md', slug: 'my-article' },
+        { file: 'C++.md', slug: 'cpp' },
+      ],
+      hidden: [{ file: 'secret.md', slug: 'secret' }],
+      registerRedirect: (given: Redirect) => void (registered = given),
+    }),
+  )
 
   return registered(new URL(`http://localhost:3000${path}`))
 }

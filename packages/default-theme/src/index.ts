@@ -1,14 +1,14 @@
 import type { ThemeContext } from '@bbg-next/view'
 import { decorate } from '@bbg-next/default-theme-shared'
 import { defineTheme } from '@bbg-next/view'
-import { BbgArchiveView } from './elements/BbgArchiveView.ts'
-import { BbgArticleList } from './elements/BbgArticleList.ts'
-import { BbgArticleView } from './elements/BbgArticleView.ts'
-import { BbgFooter } from './elements/BbgFooter.ts'
-import { BbgNav } from './elements/BbgNav.ts'
-import { BbgPageView } from './elements/BbgPageView.ts'
-import { tools } from './elements/tools.ts'
+import { BbgFooter } from './shell/BbgFooter.ts'
+import { BbgNav } from './shell/BbgNav.ts'
+import { tools } from './shell/tools.ts'
 import css from './style.css?inline'
+import { BbgArchiveView } from './views/BbgArchiveView.ts'
+import { BbgArticleList } from './views/BbgArticleList.ts'
+import { BbgArticleView } from './views/BbgArticleView.ts'
+import { BbgPageView } from './views/BbgPageView.ts'
 
 export function register(context: ThemeContext): void {
   defineTheme('bbg-default-theme', css, {

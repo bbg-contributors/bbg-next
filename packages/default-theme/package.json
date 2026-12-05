@@ -24,11 +24,11 @@
   "dependencies": {
     "@bbg-next/default-theme-shared": "workspace:*",
     "@bbg-next/view": "workspace:*",
-    "lucide": "^1.51.0"
+    "lucide": "^1.87.0"
   },
   "devDependencies": {
     "@bbg-next/runtime": "workspace:*",
-    "@tailwindcss/vite": "^4.3.3",
-    "tailwindcss": "^4.3.3"
+    "@tailwindcss/vite": "^4.3.5",
+    "tailwindcss": "^4.3.5"
   }
 }

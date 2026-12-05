@@ -5,5 +5,5 @@
     "lib": ["es2023", "dom"],
     "types": []
   },
-  "include": ["src"]
+  "include": ["src", "testing"]
 }

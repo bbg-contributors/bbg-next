@@ -1,21 +1,23 @@
-import type { Json, LegacySite } from './legacy.ts'
+import type { Json } from './legacy/json.ts'
+import type { LegacySite } from './legacy/site.ts'
 import type { Diagnostic, Vfs } from '@bbg-next/core'
 import { pluginConfigPath } from '@bbg-next/core'
 import en from '@bbg-next/plugin-live2d/tips/en.json' with { type: 'json' }
 import ja from '@bbg-next/plugin-live2d/tips/ja.json' with { type: 'json' }
 import zh from '@bbg-next/plugin-live2d/tips/zh.json' with { type: 'json' }
-import { group, isObject, legacyIndexPath, list } from './legacy.ts'
-import { address, json } from './settings.ts'
+import { group, isObject, json, list } from './legacy/json.ts'
+import { legacyIndexPath } from './legacy/site.ts'
+import { address } from './settings/address.ts'
 
 type Tips = typeof zh
 
 const ownTips: Readonly<Record<LegacySite['lang'], Tips>> = { 'zh-CN': zh, en, ja }
 
-// A scheme, or the `//` of an address that borrows the page's.
+// A scheme, or the `//` of an address that borrows the page's
 const elsewhere = /^(?:[a-z][\d+.a-z-]*:|\/\/)/i
 const leadingSlashes = /^(?:\.?\/)+/
 
-/** Where in the site the tips are, which the old theme fetched from the site root; `null` for another site. */
+// Where in the site the tips are, which the old theme fetched from the site root; `null` for another site
 function inSite(tips: string, domain: string): string | null {
   const at = address(domain)
   const root = at === null ? null : `${at.url}${at.base}`
@@ -24,7 +26,7 @@ function inSite(tips: string, domain: string): string | null {
   return elsewhere.test(path) ? null : path.replace(leadingSlashes, '')
 }
 
-/** bbg-next's entries, with the old tips' lines for a hand on the model, which both keep under `#live2d`. */
+// bbg-next's entries, with the old tips' lines for a hand on the model, which both keep under `#live2d`
 function withModelLines(entries: readonly Json[], old: Json, key: string): readonly Json[] {
   const text = list(old, key).find(entry => entry['selector'] === '#live2d')?.['text']
 
@@ -33,7 +35,7 @@ function withModelLines(entries: readonly Json[], old: Json, key: string): reado
     : entries.map(entry => (entry['selector'] === '#live2d' ? { ...entry, text } : entry))
 }
 
-/** The old tips' own words in bbg-next's tips. Their other selectors are left behind: they were written for the old theme's pages. */
+// The old tips' own words in bbg-next's tips. Their other selectors are left behind: they were written for the old theme's pages
 function rewrite(old: Json, base: Tips): Json {
   return {
     ...base,
@@ -45,7 +47,7 @@ function rewrite(old: Json, base: Tips): Json {
   }
 }
 
-/** The old tips' path in the site and their new content, `null` when bbg-next's own are used instead. */
+// The old tips' path in the site and their new content, `null` when bbg-next's own are used instead
 async function rewriteTips(
   vfs: Vfs,
   legacy: LegacySite,
@@ -77,7 +79,7 @@ async function rewriteTips(
   }
 }
 
-/** The live2d plugin's config, and the old tips rewritten in place when they are in the site. */
+/** The live2d plugin's config, and the old tips rewritten in place when they are in the site */
 export async function migrateLive2d(
   vfs: Vfs,
   legacy: LegacySite,
@@ -91,7 +93,7 @@ export async function migrateLive2d(
   const rewritten = tips === '' ? null : await rewriteTips(vfs, legacy, tips, warn)
   if (widget !== '') warn(`The live2d widget at ${widget} is not carried over: bbg-next brings its own`)
 
-  // An empty models path would send the widget to the site root, so it is left out, and tools always go in, as the widget shows all seven without them.
+  // An empty models path would send the widget to the site root, so it is left out, and tools always go in, as the widget shows all seven without them
   const options = {
     ...(rewritten === null ? {} : { waifuPath: rewritten[0] }),
     ...(models === '' ? {} : { cdnPath: models }),

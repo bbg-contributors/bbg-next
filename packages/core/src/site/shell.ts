@@ -1,7 +1,7 @@
 import type { Vfs } from '../vfs.ts'
 import type { SiteSettings } from './schema.ts'
 import { atomPath, runtimePath } from '../paths.ts'
-import { normaliseBase } from '../route.ts'
+import { normaliseBase } from '../routing/segments.ts'
 
 /** The element the runtime renders into. */
 export const outletElement = 'bbg-outlet'

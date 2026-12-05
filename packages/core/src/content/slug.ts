@@ -1,6 +1,6 @@
 // No transliteration: CJK stays verbatim, percent-encoded at link time.
 
-// `-._~` are absent on purpose — unreserved in URLs.
+// `-._~` are absent on purpose: unreserved in URLs
 const unsafeChars = /[\p{Cc}/\\?#[\]@!$&'()*+,;=:%"<>|^`{}]/gu
 const whitespace = /\s+/g
 const hyphenRun = /-{2,}/g

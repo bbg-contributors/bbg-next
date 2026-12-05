@@ -106,8 +106,7 @@ export const ThemeMetaSchema = v.object({
 
 export type ThemeMeta = v.InferOutput<typeof ThemeMetaSchema>
 
-// Plain types, not schemas: we generate this half ourselves from already-validated front matter.
-
+/** Plain types, not schemas: we generate this half ourselves from already-validated front matter. */
 export interface ArticleEntry {
   readonly slug: string
   readonly file: string

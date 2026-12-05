@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
-import type { PluginContext, RenderedHandler, Route } from '@bbg-next/plugin'
+import type { RenderedHandler, Route } from '@bbg-next/plugin'
+import { createPluginContext } from '@bbg-next/plugin/testing'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { setup } from '../src/index.ts'
 
@@ -24,14 +25,14 @@ function viewer(): HTMLDialogElement | null {
 
 describe('the image viewer', () => {
   beforeAll(() => {
-    // Only what it reads.
-    const context = {
-      site: { lang: 'zh-CN' },
-      onRendered: (handler: RenderedHandler) => {
-        rendered = handler
-      },
-    }
-    setup(context as unknown as PluginContext)
+    setup(
+      createPluginContext({
+        site: { lang: 'zh-CN' },
+        onRendered: (handler: RenderedHandler) => {
+          rendered = handler
+        },
+      }),
+    )
   })
 
   it('opens a picture clicked in an article, with its alt text and a way out to the file', () => {

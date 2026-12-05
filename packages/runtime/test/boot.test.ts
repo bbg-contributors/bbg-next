@@ -160,7 +160,7 @@ describe('an address a plugin knows', () => {
     await boot(knowsOld)
 
     expect(follow('data/articles/index.html?old=second')).toBe(true)
-    await vi.waitFor(() => expect(document.title).toBe('Second — 我的博客'))
+    await vi.waitFor(() => expect(document.title).toBe('Second \u2014 我的博客'))
     expect(location.hash).toBe('#/article/second')
   })
 })
@@ -229,11 +229,11 @@ describe('a navigation overtaken by another', () => {
       location.hash = hash
       dispatchEvent(new PopStateEvent('popstate', { state: null }))
     }
-    await vi.waitFor(() => expect(document.title).toBe('Second — 我的博客'))
+    await vi.waitFor(() => expect(document.title).toBe('Second \u2014 我的博客'))
     release()
     await new Promise(resolve => void setTimeout(resolve, 10))
 
-    expect(document.title).toBe('Second — 我的博客')
+    expect(document.title).toBe('Second \u2014 我的博客')
     expect(document.querySelector('bbg-article-view')?.textContent).toContain('Second body.')
   })
 })

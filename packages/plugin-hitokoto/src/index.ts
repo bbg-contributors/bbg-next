@@ -19,7 +19,7 @@ function attribution(quote: Quote): string {
   const work = typeof quote.from === 'string' && quote.from.trim() !== '' ? `《${quote.from.trim()}》` : ''
   const parts = [who, work].filter(part => part !== '')
 
-  return parts.length === 0 ? '' : `—— ${parts.join(' ')}`
+  return parts.length === 0 ? '' : `\u2014\u2014 ${parts.join(' ')}`
 }
 
 export const setup = definePlugin(({ options, onRendered, onColorScheme }) => {
