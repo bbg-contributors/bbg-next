@@ -23,6 +23,6 @@
   },
   "dependencies": {
     "@bbg-next/plugin": "workspace:*",
-    "lucide": "^1.87.0"
+    "lucide": "^1.96.0"
   }
 }

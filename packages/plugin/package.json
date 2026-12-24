@@ -27,6 +27,6 @@
     "@bbg-next/view": "workspace:*"
   },
   "devDependencies": {
-    "markdown-it": "^15.0.3"
+    "markdown-it": "^15.2.1"
   }
 }
