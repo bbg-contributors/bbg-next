@@ -24,6 +24,9 @@ async function start(width: number, options: Readonly<Record<string, unknown>> =
 afterEach(() => {
   vi.unstubAllGlobals()
   initWidget.mockClear()
+  document.head.replaceChildren()
+  document.body.replaceChildren()
+  document.body.removeAttribute('data-bbg-live2d-drag')
 })
 
 describe('live2d', () => {
@@ -33,8 +36,8 @@ describe('live2d', () => {
     expect(initWidget).not.toHaveBeenCalled()
   })
 
-  it('starts the widget with the cores it brings and tips in the site’s language, the site’s options over its own', async () => {
-    await start(1280, { cdnPath: 'https://models.test/', tools: ['quit'] })
+  it('starts the widget with the cores it brings and tips in the site’s language, enables dragging by default, strips drag before initWidget, and drops the bottom spacer', async () => {
+    await start(1280, { cdnPath: 'https://models.test/', tools: ['quit'], drag: true })
 
     expect(initWidget).toHaveBeenCalledExactlyOnceWith({
       waifuPath: ja,
@@ -44,5 +47,31 @@ describe('live2d', () => {
       logLevel: 'warn',
       cdnPath: 'https://models.test/',
     })
+    expect(document.body.hasAttribute('data-bbg-live2d-drag')).toBe(true)
+
+    const pluginStyle = document.getElementById('bbg-plugin-live2d')?.textContent ?? ''
+    expect(pluginStyle).not.toContain('body:has(> #waifu.waifu-active)::after')
+  })
+
+  it('disables dragging and omits the drag attribute when drag is false', async () => {
+    document.body.innerHTML =
+      '<div id="waifu" class="waifu-active"><div id="waifu-canvas"><canvas id="live2d"></canvas></div></div>'
+    const waifu = document.getElementById('waifu') as HTMLElement
+    const canvas = document.getElementById('live2d') as HTMLElement
+
+    await start(1280, { drag: false })
+
+    expect(document.body.hasAttribute('data-bbg-live2d-drag')).toBe(false)
+    expect(initWidget).toHaveBeenCalledTimes(1)
+    expect(initWidget.mock.calls[0]?.[0]).not.toHaveProperty('drag')
+
+    canvas.dispatchEvent(
+      new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerId: 1, clientX: 50, clientY: 700 }),
+    )
+    window.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerId: 1, clientX: 250, clientY: 500 }))
+    window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 1, clientX: 250, clientY: 500 }))
+
+    expect(waifu.style.left).toBe('')
+    expect(waifu.style.getPropertyValue('--bbg-waifu-bottom')).toBe('')
   })
 })

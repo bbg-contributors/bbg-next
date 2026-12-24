@@ -4,14 +4,16 @@ import { loadSiteSettings } from '@bbg-next/core'
 import { command } from 'clerc'
 import { knownThemes } from '../../assets/catalog.ts'
 import { style } from '../../terminal/report.ts'
+import { dir, resolveSiteDir } from '../flags.ts'
 import { themeAdd } from './add.ts'
 import { themeUse } from './use.ts'
 
 export const theme = command('theme [dir]', {
   description: 'List the available themes, marking the one in use',
+  flags: { dir },
   commands: [themeUse, themeAdd],
-  run: async ({ args }) => {
-    const { vfs } = createNodeHost(args.dir ?? '.')
+  run: async ({ args, flags }) => {
+    const { vfs } = createNodeHost(resolveSiteDir(flags, args))
     const site = await loadSiteSettings(vfs)
 
     // The one in use may have been copied in rather than shipped

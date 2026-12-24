@@ -8,7 +8,7 @@ import { startPreviewServer } from '../preview/server.ts'
 import { syncSite } from '../sync.ts'
 import { interactive, onQuit } from '../terminal/quit.ts'
 import { reportDiagnostics, style } from '../terminal/report.ts'
-import { drafts } from './flags.ts'
+import { dir, drafts, resolveSiteDir } from './flags.ts'
 
 /** Coalesces the burst of events a single editor save produces. */
 function debounce(delay: number, action: () => void): () => void {
@@ -29,6 +29,7 @@ export const preview = command('preview [dir]', {
     },
     host: { type: String, description: 'Host to bind', default: 'localhost' },
     open: { type: Boolean, description: 'Open the site in a browser', default: false },
+    dir,
     drafts,
     sync: {
       type: Boolean,
@@ -37,10 +38,9 @@ export const preview = command('preview [dir]', {
     },
   },
   run: async ({ args, flags }) => {
-    const { dir } = args
     const { drafts: includeDrafts, host: hostname, open, port: requestedPort, sync: autoSync } = flags
 
-    const host = createNodeHost(dir ?? '.')
+    const host = createNodeHost(resolveSiteDir(flags, args))
     const { vfs } = host
     const manifestFile = join(host.root, manifestPath)
 

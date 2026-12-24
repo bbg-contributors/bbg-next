@@ -5,6 +5,7 @@ import { command, Types } from 'clerc'
 import { defaultTheme, knownThemes } from '../assets/catalog.ts'
 import { syncSite } from '../sync.ts'
 import { reportDiagnostics, style } from '../terminal/report.ts'
+import { dir, resolveSiteDir } from './flags.ts'
 
 const sampleArticle = `Welcome to bbg-next.
 
@@ -30,12 +31,13 @@ export const init = command('init [dir]', {
       default: defaultTheme,
     },
     force: { type: Boolean, description: 'Overwrite an existing site', default: false },
+    dir,
   },
   run: async ({ args, flags }) => {
-    const { dir } = args
+    const targetDir = resolveSiteDir(flags, args)
     const { base, force, lang, router, theme, title } = flags
 
-    const { root, vfs } = createNodeHost(dir ?? '.')
+    const { root, vfs } = createNodeHost(targetDir)
 
     if (!force && (await vfs.exists(manifestPath))) {
       throw new Error(`${root} already contains a bbg-next site. Pass --force to overwrite it.`)
@@ -60,6 +62,6 @@ export const init = command('init [dir]', {
     const { diagnostics } = await syncSite({ vfs, site, includeDrafts: false, force })
     reportDiagnostics(diagnostics)
 
-    process.stdout.write(`${style.green('created')} ${root}\n  ${style.dim('next:')} bbg-next preview ${dir ?? '.'}\n`)
+    process.stdout.write(`${style.green('created')} ${root}\n  ${style.dim('next:')} bbg-next preview ${targetDir}\n`)
   },
 })

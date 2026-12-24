@@ -28,11 +28,36 @@
   fill: var(--bbg-accent, #0684bd);
 }
 
-/* Room past the page's end while the mascot shows, as the old bbg left, so what ends the page can be scrolled clear of it. */
-body:has(> #waifu.waifu-active)::after {
-  content: '';
-  display: block;
-  height: 300px;
+#waifu {
+  user-select: none;
+}
+
+#waifu.waifu-active {
+  bottom: var(--bbg-waifu-bottom, 0px);
+}
+
+#waifu[data-dragging] {
+  transition: none;
+}
+
+body:has(> #waifu[data-dragging]) {
+  user-select: none;
+}
+
+/* waifu.css sets grab unconditionally, even when drag is off */
+#live2d,
+#live2d:active {
+  cursor: auto;
+}
+
+body[data-bbg-live2d-drag] #live2d {
+  cursor: grab;
+  touch-action: none;
+}
+
+body[data-bbg-live2d-drag] #live2d:active,
+#waifu[data-dragging] #live2d {
+  cursor: grabbing;
 }
 
 /* The fades stay; the shake and the slides go. */

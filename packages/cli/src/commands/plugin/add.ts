@@ -2,23 +2,27 @@ import process from 'node:process'
 import { createNodeHost } from '@bbg-next/adapter/node'
 import { loadSiteSettings, pluginConfigPath } from '@bbg-next/core'
 import { command } from 'clerc'
-import { installPlugin } from '../../assets/install.ts'
+import { writeBundle } from '../../assets/bundle.ts'
+import { pluginKind } from '../../assets/catalog.ts'
+import { preparePlugin } from '../../assets/install.ts'
 import { syncSite } from '../../sync.ts'
 import { reportDiagnostics, style } from '../../terminal/report.ts'
-import { drafts } from '../flags.ts'
+import { dir, drafts, resolveSiteDir } from '../flags.ts'
 
 export const pluginAdd = command('add <source> [dir]', {
   description: 'Copy a built plugin into the site and enable it',
   flags: {
     name: { type: String, description: 'Install under this name instead of the plugin’s own', default: '' },
+    dir,
     drafts,
   },
   run: async ({ args, flags }) => {
-    const { dir, source } = args
-    const { vfs } = createNodeHost(dir ?? '.')
+    const built = await preparePlugin(args.source, flags.name === '' ? undefined : flags.name)
+    const { vfs } = createNodeHost(resolveSiteDir(flags, args))
     const site = await loadSiteSettings(vfs)
 
-    const meta = await installPlugin(vfs, source, flags.name === '' ? undefined : flags.name)
+    await writeBundle(pluginKind, vfs, built)
+    const { meta } = built
 
     // Re-adding refreshes the files, which is how a plugin gets updated
     const already = site.plugins.includes(meta.name)

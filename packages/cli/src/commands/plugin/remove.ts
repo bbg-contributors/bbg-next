@@ -5,16 +5,18 @@ import { command } from 'clerc'
 import { loadPlugins } from '../../plugins/load.ts'
 import { syncSite } from '../../sync.ts'
 import { reportDiagnostics, style } from '../../terminal/report.ts'
-import { drafts } from '../flags.ts'
+import { dir, drafts, rejectSiteArgument, resolveSiteDir } from '../flags.ts'
 
 export const pluginRemove = command('remove <name> [dir]', {
   description: 'Disable a plugin and drop its files',
   flags: {
+    dir,
     drafts,
   },
   run: async ({ args, flags }) => {
-    const { dir, name } = args
-    const { vfs } = createNodeHost(dir ?? '.')
+    const { name } = args
+    const { vfs } = createNodeHost(resolveSiteDir(flags, args))
+    await rejectSiteArgument(vfs, name, 'plugin', 'remove')
     const site = await loadSiteSettings(vfs)
 
     if (!site.plugins.includes(name)) throw new Error(`${name} is not enabled here.`)

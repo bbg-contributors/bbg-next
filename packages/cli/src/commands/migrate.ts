@@ -7,12 +7,14 @@ import { migrateSite } from '../migrate/migrate.ts'
 import { syncSite } from '../sync.ts'
 import { withPasswordPrompt } from '../terminal/prompt.ts'
 import { reportDiagnostics, style } from '../terminal/report.ts'
+import { dir, resolveSiteDir } from './flags.ts'
 
 export const migrate = command('migrate [dir]', {
   description: 'Turn a site made by the old bbg editor into a bbg-next site, in place',
-  run: async ({ args }) => {
-    const { dir } = args
-    const { root, vfs } = createNodeHost(dir ?? '.')
+  flags: { dir },
+  run: async ({ args, flags }) => {
+    const targetDir = resolveSiteDir(flags, args)
+    const { root, vfs } = createNodeHost(targetDir)
 
     if (await vfs.exists(manifestPath)) throw new Error(`${root} is a bbg-next site already.`)
     if (!(await vfs.exists(legacyIndexPath))) {
@@ -23,6 +25,6 @@ export const migrate = command('migrate [dir]', {
     const { diagnostics } = await syncSite({ vfs, site: migrated.site, includeDrafts: false })
     reportDiagnostics([...migrated.diagnostics, ...diagnostics])
 
-    process.stdout.write(`${style.green('migrated')} ${root}\n  ${style.dim('next:')} bbg-next preview ${dir ?? '.'}\n`)
+    process.stdout.write(`${style.green('migrated')} ${root}\n  ${style.dim('next:')} bbg-next preview ${targetDir}\n`)
   },
 })

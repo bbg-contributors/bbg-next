@@ -5,17 +5,17 @@ import { createMemoryVfs } from '@bbg-next/core/testing'
 import { afterEach, describe, expect, it } from 'vitest'
 import { installPlugin } from '../../src/assets/install.ts'
 
-let built: string | undefined
+let tempDirs: string[] = []
 
 afterEach(async () => {
-  if (built !== undefined) await rm(built, { recursive: true, force: true })
-  built = undefined
+  await Promise.all(tempDirs.map(async dir => rm(dir, { recursive: true, force: true })))
+  tempDirs = []
 })
 
 // A build on disk, as `plugin add` is pointed at
 async function build(files: Readonly<Record<string, string>>): Promise<string> {
   const dir = await mkdtemp(join(tmpdir(), 'bbg-next-build-'))
-  built = dir
+  tempDirs.push(dir)
   for (const [path, content] of Object.entries(files)) {
     await mkdir(dirname(join(dir, path)), { recursive: true })
     await writeFile(join(dir, path), content)
@@ -55,5 +55,22 @@ describe('a plugin bringing assets', () => {
 
     await expect(installPlugin(vfs, source, undefined)).rejects.toThrow(/lists assets, which is not there/)
     expect(await vfs.readFile(`${dir}/index.js`)).toBe('working')
+  })
+
+  it('reports when a bbg-next site directory is passed instead of a plugin build', async () => {
+    const site = await build({ 'data/site.json': '{}' })
+    const vfs = createMemoryVfs({})
+
+    await expect(installPlugin(vfs, site, undefined)).rejects.toThrow(
+      /is a bbg-next site.*bbg-next plugin add <plugin> --dir/,
+    )
+  })
+
+  it('reports an unknown bare plugin name with the built-in list', async () => {
+    const vfs = createMemoryVfs({})
+
+    await expect(installPlugin(vfs, 'nonexistent-plugin-name', undefined)).rejects.toThrow(
+      /Unknown plugin "nonexistent-plugin-name"\. Built in:/,
+    )
   })
 })
