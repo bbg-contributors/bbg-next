@@ -16,6 +16,8 @@ export interface ShellAction {
   readonly label: string
   /** An SVG's markup, drawn in `currentColor`, for you to size */
   readonly icon: string
+  /** Key combination that also triggers `run`, such as `⌘K`, for a bar that shows key hints */
+  readonly shortcut?: string
   readonly run: () => void
 }
 

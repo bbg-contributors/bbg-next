@@ -1,7 +1,13 @@
+export interface PageText {
+  readonly nodes: readonly Text[]
+  /** `nodes` joined, the text that offsets passed to {@link reveal} count in */
+  readonly text: string
+}
+
 /** Text of the document on screen, omitting typeset formulas and elements drawn from `data-source` */
-export function documentText(): Text[] {
+export function documentText(): PageText {
   const content = document.querySelector(':is(bbg-article-view, bbg-page-view) .bbg-content')
-  if (content === null) return []
+  if (content === null) return { nodes: [], text: '' }
 
   const walker = document.createTreeWalker(content, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {
     acceptNode: node =>
@@ -14,7 +20,7 @@ export function documentText(): Text[] {
   const nodes: Text[] = []
   for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) nodes.push(node as Text)
 
-  return nodes
+  return { nodes, text: nodes.map(node => node.data).join('') }
 }
 
 /** Selects `[from, to)` across `nodes` and scrolls it to the middle of the screen */

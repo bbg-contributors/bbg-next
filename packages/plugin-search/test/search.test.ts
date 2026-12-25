@@ -1,16 +1,13 @@
 // @vitest-environment happy-dom
-import type { ArticleEntry, Route, ShellAction } from '@bbg-next/plugin'
+import type { Route, ShellAction } from '@bbg-next/plugin'
 import { createPluginContext } from '@bbg-next/plugin/testing'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { setup } from '../src/index.ts'
-
-function article(slug: string, title: string, excerpt: string, tags: string[] = []): ArticleEntry {
-  return { slug, file: `${slug}.md`, title, tags, created: 0, updated: 0, pinned: false, excerpt, comments: true }
-}
+import { article } from './article.ts'
 
 let action: ShellAction | undefined
 
-/** Opens the search from the bar and types `text` into it. */
+/** Opens the search from the bar and types `text` into it */
 function search(text: string): HTMLDialogElement {
   action?.run()
   const dialog = document.querySelector<HTMLDialogElement>('dialog.bbg-search')
@@ -36,6 +33,7 @@ describe('the search', () => {
           article('vue', 'Vue themes', 'Writing a theme in Vue.', ['前端']),
           article('cpp', 'C++ notes', 'Templates and more.', ['c++']),
           article('markup', 'Markup', '<img src=x onerror=alert(1)> stays text'),
+          ...[1, 2, 3, 4].map(n => article(`filler-${n}`, `Filler ${n}`)),
         ],
         href: (route: Route) => (route.type === 'article' ? `#/article/${route.slug}` : '#/'),
         registerAction: (offered: ShellAction) => {
@@ -45,11 +43,30 @@ describe('the search', () => {
     )
   })
 
+  it('registers a platform shortcut hint on its action', () => {
+    expect(['⌘K', 'Ctrl K']).toContain(action?.shortcut)
+  })
+
+  it('offers the six newest articles, unmarked, before anything is typed', () => {
+    const dialog = search(' ')
+
+    expect(dialog.querySelector('.bbg-search-heading')?.textContent).toBe('Recent articles')
+    expect(titles(' ')).toEqual(['Vue themes', 'C++ notes', 'Markup', 'Filler 1', 'Filler 2', 'Filler 3'])
+    expect(dialog.querySelector('mark')).toBeNull()
+  })
+
   it('finds an article only when every word is in its title, tags or excerpt, whatever the case, each taken literally', () => {
     expect(titles('vue 前端')).toEqual(['Vue themes'])
     expect(titles('VUE 后端')).toEqual([])
     expect(titles('c++')).toEqual(['C++ notes'])
     expect(titles('.*')).toEqual([])
+  })
+
+  it('marks the words found, in the title and in the tags', () => {
+    const dialog = search('vue 前端')
+
+    expect([...dialog.querySelectorAll('mark')].map(hit => hit.textContent)).toEqual(['Vue', 'Vue', '前端'])
+    expect(dialog.querySelector('.bbg-search-tag')?.textContent).toBe('#前端')
   })
 
   it('shows the markup an excerpt holds as text', () => {
@@ -75,7 +92,7 @@ describe('the search', () => {
     expect(getSelection()?.toString()).toBe('bold')
   })
 
-  // Following a link to the view already on screen renders nothing that could close it later.
+  // Following a link to the view already on screen renders nothing that could close it later
   it('closes on the click that follows a result', () => {
     const dialog = search('vue')
     dialog.querySelector('a')?.click()

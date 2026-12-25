@@ -41,17 +41,26 @@ function press(action: ShellAction): void {
         <nav class="bbg-site-nav flex flex-col lg:flex-row">
           <NavLink v-for="page of model.links" :key="page.href" :link="page">{{ page.label }}</NavLink>
         </nav>
-        <div class="flex items-center lg:mr-1 lg:ml-auto">
-          <!-- Outlined and spaced as the original's search button was. -->
+        <div class="mt-1.5 flex flex-wrap items-center gap-2 pb-1 lg:mt-0 lg:mr-1 lg:ml-auto lg:pb-0">
           <button
             v-for="action of model.actions"
             :key="action.label"
             type="button"
-            class="ripple mt-2 -mb-1 cursor-pointer rounded border border-on-bar px-3 py-1.5 transition-colors hover:bg-bar-hover lg:my-0"
+            class="group ripple inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-on-bar/20 bg-on-bar/12 pr-3 pl-2.5 text-sm leading-none text-on-bar/95 transition-colors duration-100 after:absolute after:inset-x-0 after:top-1/2 after:h-10 after:-translate-y-1/2 hover:border-on-bar/35 hover:bg-on-bar/20 hover:text-on-bar focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-bar active:bg-on-bar/26 lg:h-8 lg:pointer-fine:has-[kbd]:pr-1.5"
             @click="press(action)"
           >
-            <span class="*:inline-block *:size-[1em] *:align-[-0.125em]" aria-hidden="true" v-html="action.icon" />
-            {{ action.label }}
+            <span
+              class="grid size-3.75 shrink-0 place-items-center opacity-80 transition-opacity duration-100 *:block *:size-full group-hover:opacity-100"
+              aria-hidden="true"
+              v-html="action.icon"
+            />
+            <span>{{ action.label }}</span>
+            <kbd
+              v-if="action.shortcut !== undefined"
+              aria-hidden="true"
+              class="ml-1 hidden h-5 place-items-center rounded-[4px] border border-on-bar/18 bg-on-bar/12 px-1.5 font-sans text-[11px] leading-none font-medium text-on-bar/80 lg:pointer-fine:inline-grid"
+              >{{ action.shortcut }}</kbd
+            >
           </button>
         </div>
       </div>

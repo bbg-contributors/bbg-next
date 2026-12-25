@@ -1,91 +1,361 @@
-/* The original's search box, a Bootstrap modal, from the shared tokens. Set out in full, as a theme's resets may leave a dialog and its controls bare. */
+/* A Spotlight-style palette from the shared --bbg-* tokens; themes may set --bbg-search-surface, --bbg-search-accent, --bbg-search-width, --bbg-search-radius and --bbg-search-backdrop */
 
 .bbg-search {
+  --search-surface: var(--bbg-search-surface, var(--bbg-surface, Canvas));
+  --search-ink: var(--bbg-fg, CanvasText);
+  --search-accent: var(--bbg-search-accent, var(--bbg-accent, Highlight));
+  /* Mixes avoid `in oklch` (Chromium hue-0 pink shift on neutrals) and `light-dark()` (broken under es2023 lowering without local `color-scheme`) */
+  --search-line: color-mix(in oklab, var(--bbg-border, currentColor) 46%, var(--search-surface));
+  --search-sub: color-mix(in oklab, var(--bbg-muted, currentColor) 86%, var(--search-surface));
+  --search-subtle: color-mix(in oklab, var(--bbg-muted, currentColor) 76%, var(--search-surface));
+  --search-selected: color-mix(in oklab, var(--search-accent) 11%, var(--search-surface));
+  --search-hover: color-mix(in oklab, var(--search-ink) 6%, var(--search-surface));
+  --search-active: color-mix(in oklab, var(--search-ink) 10%, var(--search-surface));
+  --search-inset: 0.375rem;
+  --search-item-radius: 0.375rem;
+  --search-fast: 80ms;
+  --search-fast-exit: 60ms;
+  --search-slow: 240ms;
+  --search-slow-exit: 160ms;
+  --search-ease-enter: cubic-bezier(0.23, 1, 0.32, 1);
+  --search-ease-enter-slow: cubic-bezier(0.23, 1, 0.32, 1);
+  --search-ease-exit: ease-in-out;
+
   box-sizing: border-box;
-  width: calc(100% - 1rem);
-  max-width: 500px;
-  max-height: calc(100% - 3.5rem);
-  margin: 1.75rem auto;
+  /* Kept off `[open]` so the discrete exit stays a column */
+  flex-direction: column;
+  width: min(
+    calc(100% - 1.5rem - env(safe-area-inset-left) - env(safe-area-inset-right)),
+    var(--bbg-search-width, 36rem)
+  );
+  max-width: none;
+  max-height: min(76dvh, calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 2rem), 34rem);
+  margin: max(env(safe-area-inset-top), min(12dvh, 5rem)) auto auto;
   padding: 0;
   overflow: hidden;
   border: 0;
-  border-radius: var(--bbg-radius, 0.3rem);
-  background: var(--bbg-surface, Canvas);
-  box-shadow: var(--bbg-shadow, 0 0.5rem 1rem rgb(0 0 0 / 15%));
-  color: var(--bbg-fg, CanvasText);
+  border-radius: var(--bbg-search-radius, 0.75rem);
+  background: var(--search-surface);
+  box-shadow:
+    0 0 0 1px var(--search-line),
+    0 18px 42px -10px rgb(15 23 42 / 0.18),
+    0 4px 14px -4px rgb(15 23 42 / 0.08);
+  color: var(--search-ink);
+  font: inherit;
+  line-height: 1.5;
+  opacity: 0;
+  pointer-events: none;
+  transition-property: opacity, scale, translate, display, overlay;
+  transition-duration: var(--search-slow-exit);
+  transition-timing-function: var(--search-ease-exit);
+  transition-behavior: allow-discrete;
 }
 
-/* Only while open, or it would outrank the browser's own `display: none` for a closed dialog. */
+.bbg-search:modal {
+  overscroll-behavior: contain;
+}
+
+/* Only while open, or it would outrank the browser's own `display: none` for a closed dialog */
 .bbg-search[open] {
   display: flex;
-  flex-direction: column;
+}
+
+/* `data-closing` plays the exit where the browser can't keep a closing dialog in the top layer */
+.bbg-search[open]:where(:not([data-closing])) {
+  opacity: 1;
+  pointer-events: auto;
+  transition-duration: var(--search-slow);
+  transition-timing-function: var(--search-ease-enter-slow);
+}
+
+/* Override custom properties inside `@supports` so engines without `linear()` keep the cubic-bezier value instead of falling back to `ease` */
+@supports (transition-timing-function: linear(0, 1)) {
+  .bbg-search {
+    --search-ease-enter: linear(
+      0,
+      0.005 1.1%,
+      0.02 2.3%,
+      0.082 5.1%,
+      0.16 7.7%,
+      0.462 16.9%,
+      0.556 20.2%,
+      0.638 23.5%,
+      0.707 26.8%,
+      0.767 30.2%,
+      0.818 33.8%,
+      0.861 37.6%,
+      0.9 42.1%,
+      0.93 47%,
+      0.954 52.5%,
+      0.972 58.7%,
+      0.992 74.3%,
+      1
+    );
+    --search-ease-enter-slow: linear(
+      0,
+      0.006 1.3%,
+      0.023 2.7%,
+      0.052 4.2%,
+      0.092 5.8%,
+      0.183 8.8%,
+      0.501 18.4%,
+      0.596 21.7%,
+      0.68 25%,
+      0.748 28.2%,
+      0.806 31.4%,
+      0.855 34.8%,
+      0.896 38.4%,
+      0.932 42.5%,
+      0.959 47%,
+      0.978 51.9%,
+      0.992 57.6%,
+      1.002 70.9%,
+      1
+    );
+  }
+}
+
+@starting-style {
+  .bbg-search[open] {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bbg-search {
+    scale: 0.97;
+    translate: 0 -6px;
+  }
+
+  .bbg-search[open]:where(:not([data-closing])) {
+    scale: 1;
+    translate: 0;
+  }
+
+  @starting-style {
+    .bbg-search[open] {
+      scale: 0.97;
+      translate: 0 -6px;
+    }
+  }
 }
 
 .bbg-search::backdrop {
-  background: rgb(0 0 0 / 50%);
+  overflow: hidden;
+  background: var(--bbg-search-backdrop, rgb(15 23 42 / 0.22));
+  opacity: 0;
+  overscroll-behavior: contain;
+  transition-property: opacity, display, overlay;
+  transition-duration: 160ms;
+  transition-timing-function: ease-in-out;
+  transition-behavior: allow-discrete;
+}
+
+.bbg-search[open]:where(:not([data-closing]))::backdrop {
+  opacity: 1;
+  transition-duration: 240ms;
+  transition-timing-function: ease;
+}
+
+@starting-style {
+  .bbg-search[open]::backdrop {
+    opacity: 0;
+  }
 }
 
 .bbg-search svg {
-  display: inline-block;
-  width: 1em;
-  height: 1em;
-  vertical-align: -0.125em;
+  display: block;
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  stroke-width: 1.75;
 }
 
-.bbg-search-head {
+.bbg-search kbd {
+  display: inline-grid;
+  box-sizing: border-box;
+  min-width: 1.375rem;
+  height: 1.375rem;
+  place-items: center;
+  padding: 0 0.3125rem;
+  border-radius: 0.25rem;
+  background: color-mix(in oklab, var(--search-ink) 4.5%, var(--search-surface));
+  box-shadow:
+    inset 0 0 0 1px var(--search-line),
+    0 1px 0 0 var(--search-line);
+  color: var(--search-subtle);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.bbg-search-bar {
   display: flex;
+  flex: none;
   align-items: center;
-  justify-content: space-between;
-  padding: 1rem;
-  border-bottom: 1px solid var(--bbg-border, #dee2e6);
+  gap: 0.375rem;
+  padding-inline: 1rem 0.5rem;
 }
 
-.bbg-search-title {
+.bbg-search-glass {
+  color: var(--search-accent);
+}
+
+.bbg-search .bbg-search-glass {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.bbg-search-input {
+  flex: 1;
+  box-sizing: border-box;
+  min-width: 0;
+  height: 3rem;
   margin: 0;
-  font-size: 1.25rem;
+  padding: 0 0.375rem;
+  border: 0;
+  background: transparent;
+  color: var(--search-ink);
+  font: inherit;
+  /* 16px at least, or iOS zooms the page in on focus */
+  font-size: 1rem;
+  outline: none;
+  appearance: none;
+}
+
+.bbg-search-input::placeholder {
+  color: var(--search-subtle);
+  opacity: 1;
+}
+
+.bbg-search-input::-webkit-search-cancel-button,
+.bbg-search-input::-webkit-search-decoration {
+  appearance: none;
+}
+
+.bbg-search-clear,
+.bbg-search-close {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  box-sizing: border-box;
+  place-items: center;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--search-item-radius);
+  background: none;
+  color: var(--search-sub);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    color var(--search-fast) ease,
+    background-color var(--search-fast) ease;
+}
+
+.bbg-search-clear::after,
+.bbg-search-close::after {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, 40px);
+  height: max(100%, 40px);
+  content: '';
+  translate: -50% -50%;
+}
+
+.bbg-search-clear:hover,
+.bbg-search-close:hover {
+  background: var(--search-hover);
+  color: var(--search-ink);
+}
+
+.bbg-search-clear:active,
+.bbg-search-close:active {
+  background: var(--search-active);
+}
+
+.bbg-search-clear:focus-visible,
+.bbg-search-close:focus-visible,
+.bbg-search-here:focus-visible,
+.bbg-search-list a:focus-visible {
+  outline: 2px solid var(--search-accent);
+  outline-offset: -2px;
+}
+
+.bbg-search-clear {
+  width: 2rem;
+  height: 2rem;
+}
+
+.bbg-search-clear[hidden] {
+  display: none;
+}
+
+.bbg-search-close {
+  min-width: 2.5rem;
+  height: 2.5rem;
+}
+
+.bbg-search-close kbd {
+  display: none;
+}
+
+.bbg-search .bbg-search-close svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.bbg-search-results {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: var(--search-inset);
+  overflow-y: auto;
+  border-top: 1px solid var(--search-line);
+  overscroll-behavior: contain;
+  scroll-padding-block: var(--search-inset);
+}
+
+.bbg-search-results[hidden] {
+  display: none;
+}
+
+.bbg-search-results section + section {
+  margin-top: 0.25rem;
+}
+
+.bbg-search-heading {
+  margin: 0;
+  padding: 0.5rem 0.625rem 0.25rem;
+  color: var(--search-subtle);
+  font-size: 0.75rem;
   font-weight: 500;
   line-height: 1.5;
 }
 
-/* Bootstrap's: a faint cross, padded out for the finger without growing the header. */
-.bbg-search-close {
-  display: grid;
-  place-items: center;
-  margin: -0.5rem;
-  padding: 0.5rem;
-  border-radius: var(--bbg-radius, 4px);
-  background: none;
-  color: inherit;
-  font-size: 1.25rem;
-  opacity: 0.5;
+.bbg-search-highlight {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: var(--search-item-radius);
+  background: var(--search-selected);
+  opacity: 0;
+  pointer-events: none;
+  transition-property: transform, width, height, opacity;
+  transition-duration: var(--search-fast), var(--search-fast), var(--search-fast), var(--search-fast-exit);
+  transition-timing-function:
+    var(--search-ease-enter), var(--search-ease-enter), var(--search-ease-enter), var(--search-ease-exit);
 }
 
-.bbg-search-close:hover {
-  opacity: 0.75;
+.bbg-search-highlight[data-visible] {
+  opacity: 1;
+  transition-duration: var(--search-fast);
 }
 
-.bbg-search-input {
-  box-sizing: border-box;
-  margin: 1rem 1rem 0;
-  padding: 0.375rem 0.75rem;
-  border: 1px solid var(--bbg-border, #999);
-  border-radius: var(--bbg-radius, 4px);
-  background: var(--bbg-bg, transparent);
-  color: inherit;
-  font: inherit;
-  appearance: none;
-}
-
-.bbg-search-results {
-  padding: 0 1rem 1rem;
-  overflow: auto;
-}
-
-.bbg-search-heading {
-  margin: 1rem 0 0.5rem;
-  color: var(--bbg-muted, inherit);
-  font-size: 0.875rem;
-  font-weight: 500;
+.bbg-search-highlight[data-instant] {
+  transition: none;
 }
 
 .bbg-search-list {
@@ -94,38 +364,205 @@
   list-style: none;
 }
 
-.bbg-search-list a,
-.bbg-search-here {
-  display: block;
+/* Positioned to paint above the highlight, which is all the hover they get */
+.bbg-search-here,
+.bbg-search-list a {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  column-gap: 0.75rem;
+  align-items: start;
   box-sizing: border-box;
   width: 100%;
-  padding: 0.5rem 0.75rem;
-  border-radius: var(--bbg-radius, 4px);
+  margin: 0;
+  padding: 0.5625rem 0.625rem;
+  border: 0;
+  border-radius: var(--search-item-radius);
   background: none;
-  color: inherit;
+  color: var(--search-ink);
+  font: inherit;
+  font-size: 0.875rem;
+  line-height: 1.45;
   text-align: start;
   text-decoration: none;
+  cursor: pointer;
 }
 
-.bbg-search-list a:hover,
-.bbg-search-here:hover {
-  background: color-mix(in srgb, currentColor 6%, transparent);
+.bbg-search-icon,
+.bbg-search-enter {
+  margin-top: 0.125rem;
+  color: var(--search-sub);
+  transition:
+    color var(--search-fast) ease,
+    opacity var(--search-fast) ease;
+}
+
+.bbg-search-enter {
+  opacity: 0;
+}
+
+.bbg-search [data-active] > .bbg-search-icon,
+.bbg-search [data-active] > .bbg-search-enter,
+.bbg-search [data-active] .bbg-search-name {
+  color: var(--search-accent);
+}
+
+.bbg-search [data-active] > .bbg-search-enter {
+  opacity: 1;
+}
+
+.bbg-search-body {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .bbg-search-name {
   display: block;
-  color: var(--bbg-accent, LinkText);
+  color: var(--search-ink);
   font-weight: 500;
+  text-wrap: pretty;
+  transition: color var(--search-fast) ease;
 }
 
-.bbg-search-excerpt,
+.bbg-search-snippet,
+.bbg-search-excerpt {
+  color: var(--search-sub);
+  text-wrap: pretty;
+}
+
+.bbg-search-excerpt {
+  display: -webkit-box;
+  margin-top: 0.125rem;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
+  font-size: 0.8125rem;
+}
+
 .bbg-search-tags {
-  display: block;
-  color: var(--bbg-muted, inherit);
-  font-size: 0.875rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-top: 0.25rem;
+}
+
+.bbg-search-tag {
+  padding: 0 0.375rem;
+  border-radius: 0.25rem;
+  background: color-mix(in oklab, var(--search-accent) 9%, var(--search-surface));
+  color: color-mix(in oklab, var(--search-accent) 82%, var(--search-ink));
+  font-size: 0.6875rem;
+  line-height: 1.25rem;
+  transition: background-color var(--search-fast) ease;
+}
+
+.bbg-search [data-active] .bbg-search-tag {
+  background: color-mix(in oklab, var(--search-accent) 17%, var(--search-surface));
+}
+
+/* The negative margin takes back the padding, so a hit inside a word doesn't pull it apart */
+.bbg-search mark {
+  margin: 0 -2px;
+  padding: 0 2px;
+  border-radius: 3px;
+  background: color-mix(in oklab, var(--search-accent) 16%, var(--search-surface));
+  color: var(--search-accent);
+  font-weight: 600;
+  box-decoration-break: clone;
+  transition:
+    background-color var(--search-fast) ease,
+    color var(--search-fast) ease;
+}
+
+.bbg-search [data-active] mark {
+  background: color-mix(in oklab, var(--search-accent) 24%, var(--search-surface));
+  color: color-mix(in oklab, var(--search-accent) 85%, var(--search-ink));
 }
 
 .bbg-search-nothing {
-  margin: 1rem 0 0;
-  color: var(--bbg-muted, inherit);
+  margin: 0;
+  padding: 2.5rem 1.5rem;
+  border-top: 1px solid var(--search-line);
+  color: var(--search-sub);
+  font-size: 0.875rem;
+  text-align: center;
+  text-wrap: pretty;
+}
+
+.bbg-search-nothing:empty {
+  display: none;
+}
+
+.bbg-search-foot {
+  display: none;
+}
+
+/* Key hints and the `Esc` keycap only where a keyboard and mouse are likely */
+@media (hover: hover) and (pointer: fine) {
+  .bbg-search-close {
+    padding-inline: 0.5rem;
+  }
+
+  .bbg-search-close kbd {
+    display: inline-grid;
+  }
+
+  .bbg-search .bbg-search-close svg {
+    display: none;
+  }
+
+  .bbg-search-foot {
+    display: flex;
+    flex: none;
+    gap: 1rem;
+    padding: 0.5rem 1rem;
+    border-top: 1px solid var(--search-line);
+    background: color-mix(in oklab, var(--search-ink) 2%, var(--search-surface));
+    color: var(--search-subtle);
+    font-size: 0.75rem;
+  }
+
+  .bbg-search-results[hidden] ~ .bbg-search-foot {
+    display: none;
+  }
+
+  .bbg-search-foot span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bbg-search {
+    transition-duration: var(--search-fast-exit);
+  }
+
+  .bbg-search[open]:where(:not([data-closing])) {
+    transition-duration: var(--search-fast);
+  }
+
+  .bbg-search::backdrop {
+    transition-duration: 60ms;
+  }
+
+  .bbg-search[open]:where(:not([data-closing]))::backdrop {
+    transition-duration: 80ms;
+  }
+
+  .bbg-search-highlight {
+    transition: opacity var(--search-fast-exit) var(--search-ease-exit);
+  }
+}
+
+@media (forced-colors: active) {
+  .bbg-search {
+    border: 1px solid CanvasText;
+  }
+
+  .bbg-search [data-active] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
 }

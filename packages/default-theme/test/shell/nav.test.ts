@@ -53,4 +53,19 @@ describe('the bar', () => {
     expect(nav.querySelector('[data-open]')).toBeNull()
     expect(pressed).toBe(1)
   })
+
+  it('shows a keycap only for actions that declare a shortcut', () => {
+    const nav = bar({
+      ...shell,
+      actions: [
+        { label: 'Search', icon: '<svg></svg>', shortcut: '⌘K', run: () => {} },
+        { label: 'Probe', icon: '<svg></svg>', run: () => {} },
+      ],
+    })
+    const [, search, probe] = nav.querySelectorAll('button')
+
+    expect(search?.querySelector('kbd')?.textContent).toBe('⌘K')
+    expect(probe?.querySelector('kbd')).toBeNull()
+    expect(probe?.textContent?.trim()).toBe('Probe')
+  })
 })

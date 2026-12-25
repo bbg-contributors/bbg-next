@@ -1,8 +1,15 @@
 import { definePlugin, injectStyle } from '@bbg-next/plugin'
 import { createElement, Search } from 'lucide'
-import { createSearchDialog } from './dialog.ts'
+import { createSearchDialog } from './dialog/dialog.ts'
 import css from './style.css?inline'
 import { wordsFor } from './words.ts'
+
+function shortcutKey(): string {
+  const nav = navigator as Navigator & { readonly userAgentData?: { readonly platform?: string } }
+  const platform = nav.userAgentData?.platform ?? navigator.platform
+
+  return ['Mac', 'macOS', 'iPhone', 'iPad', 'iPod', 'iOS'].some(part => platform.includes(part)) ? '⌘K' : 'Ctrl K'
+}
 
 export const setup = definePlugin(({ site, articles, href, registerAction }) => {
   injectStyle('bbg-plugin-search', css)
@@ -18,5 +25,5 @@ export const setup = definePlugin(({ site, articles, href, registerAction }) => 
     open()
   })
 
-  registerAction({ label: words.search, icon: createElement(Search).outerHTML, run: open })
+  registerAction({ label: words.search, icon: createElement(Search).outerHTML, shortcut: shortcutKey(), run: open })
 })

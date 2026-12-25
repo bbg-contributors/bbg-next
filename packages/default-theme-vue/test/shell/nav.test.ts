@@ -35,4 +35,18 @@ it('folds the menu away once a link or an action in it is chosen', async () => {
   await nextTick()
   expect(nav.querySelector('[data-open]')).toBeNull()
   expect(pressed).toBe(1)
+
+  nav.model = {
+    ...shell,
+    actions: [
+      { label: 'Search', icon: '<svg></svg>', shortcut: '⌘K', run: () => {} },
+      { label: 'Probe', icon: '<svg></svg>', run: () => {} },
+    ],
+  }
+  await nextTick()
+  const [, search, probe] = nav.querySelectorAll('button')
+
+  expect(search?.querySelector('kbd')?.textContent).toBe('⌘K')
+  expect(probe?.querySelector('kbd')).toBeNull()
+  expect(probe?.textContent?.trim()).toBe('Probe')
 })

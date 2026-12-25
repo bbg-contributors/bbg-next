@@ -14,18 +14,29 @@ function navLink(href: string, label: string): HTMLAnchorElement {
   )
 }
 
-// Outlined and spaced as the original's search button was.
-function actionButton({ label, icon, run }: ShellAction, fold: () => void): HTMLButtonElement {
-  const glyph = el('span', '*:inline-block *:size-[1em] *:align-[-0.125em]')
+function actionButton({ label, icon, shortcut, run }: ShellAction, fold: () => void): HTMLButtonElement {
+  const glyph = el(
+    'span',
+    'grid size-3.75 shrink-0 place-items-center opacity-80 transition-opacity duration-100 *:block *:size-full group-hover:opacity-100',
+  )
   glyph.setAttribute('aria-hidden', 'true')
   glyph.innerHTML = icon
 
   const button = el(
     'button',
-    'ripple mt-2 -mb-1 cursor-pointer rounded border border-on-bar px-3 py-1.5 transition-colors hover:bg-bar-hover lg:my-0',
+    'group ripple inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-on-bar/20 bg-on-bar/12 pr-3 pl-2.5 text-sm leading-none text-on-bar/95 transition-colors duration-100 after:absolute after:inset-x-0 after:top-1/2 after:h-10 after:-translate-y-1/2 hover:border-on-bar/35 hover:bg-on-bar/20 hover:text-on-bar focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-bar active:bg-on-bar/26 lg:h-8 lg:pointer-fine:has-[kbd]:pr-1.5',
   )
   button.type = 'button'
-  button.append(glyph, ` ${label}`)
+  button.append(glyph, el('span', undefined, label))
+  if (shortcut !== undefined) {
+    const key = el(
+      'kbd',
+      'ml-1 hidden h-5 place-items-center rounded-[4px] border border-on-bar/18 bg-on-bar/12 px-1.5 font-sans text-[11px] leading-none font-medium text-on-bar/80 lg:pointer-fine:inline-grid',
+      shortcut,
+    )
+    key.setAttribute('aria-hidden', 'true')
+    button.append(key)
+  }
   button.addEventListener('click', () => {
     fold()
     run()
@@ -47,7 +58,7 @@ export class BbgNav extends ModelElement<ShellModel> {
       home.href,
       archive.href,
       links.map(({ label, href }) => [label, href]),
-      actions.map(({ label, icon }) => [label, icon]),
+      actions.map(({ label, icon, shortcut }) => [label, icon, shortcut]),
     ]
     if (this.changed('bar', outline)) this.#drawBar(model)
 
@@ -71,7 +82,7 @@ export class BbgNav extends ModelElement<ShellModel> {
     )
     const fold = (): void => menu.removeAttribute('data-open')
 
-    const actions = el('div', 'flex items-center lg:mr-1 lg:ml-auto')
+    const actions = el('div', 'mt-1.5 flex flex-wrap items-center gap-2 pb-1 lg:mt-0 lg:mr-1 lg:ml-auto lg:pb-0')
     actions.append(...model.actions.map(action => actionButton(action, fold)))
 
     menu.append(home, archive, site, actions)
