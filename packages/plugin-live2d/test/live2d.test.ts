@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { createPluginContext } from '@bbg-next/plugin/testing'
 import cubism2Path from 'live2d-widgets/dist/live2d.min.js?url&no-inline'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { setup } from '../src/index.ts'
 import ja from '../src/tips/ja.json?url&no-inline'
 
@@ -21,7 +21,12 @@ async function start(width: number, options: Readonly<Record<string, unknown>> =
   await new Promise(resolve => setTimeout(resolve))
 }
 
+beforeEach(() => {
+  localStorage.clear()
+})
+
 afterEach(() => {
+  localStorage.clear()
   vi.unstubAllGlobals()
   initWidget.mockClear()
   document.head.replaceChildren()
@@ -53,7 +58,9 @@ describe('live2d', () => {
     expect(pluginStyle).not.toContain('body:has(> #waifu.waifu-active)::after')
   })
 
-  it('disables dragging and omits the drag attribute when drag is false', async () => {
+  it('disables dragging, omits the drag attribute, and ignores a saved position when drag is false', async () => {
+    const saved = JSON.stringify({ left: 120, bottom: 80 })
+    localStorage.setItem('bbg-live2d-position', saved)
     document.body.innerHTML =
       '<div id="waifu" class="waifu-active"><div id="waifu-canvas"><canvas id="live2d"></canvas></div></div>'
     const waifu = document.getElementById('waifu') as HTMLElement
@@ -64,6 +71,9 @@ describe('live2d', () => {
     expect(document.body.hasAttribute('data-bbg-live2d-drag')).toBe(false)
     expect(initWidget).toHaveBeenCalledTimes(1)
     expect(initWidget.mock.calls[0]?.[0]).not.toHaveProperty('drag')
+    expect(waifu.style.left).toBe('')
+    expect(waifu.style.getPropertyValue('--bbg-waifu-bottom')).toBe('')
+    expect(localStorage.getItem('bbg-live2d-position')).toBe(saved)
 
     canvas.dispatchEvent(
       new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerId: 1, clientX: 50, clientY: 700 }),
